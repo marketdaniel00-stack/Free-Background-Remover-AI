@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Free Background Remover</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.16.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/body-pix"></script>
+
+<style>
+body{
+  background:#0f172a;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  margin:0;
+}
+.container{
+  max-width:800px;
+  margin:auto;
+  padding:20px;
+}
+canvas,img{
+  max-width:100%;
+  margin-top:15px;
+}
+button{
+  padding:10px 20px;
+  background:#2563eb;
+  color:white;
+  border:none;
+  cursor:pointer;
+  margin-top:10px;
+  border-radius:5px;
+}
+a{
+  color:#38bdf8;
+  display:block;
+  margin-top:10px;
+}
+.ad{
+  width:728px;
+  height:90px;
+  margin:15px auto;
+  background:#111;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+@media(max-width:768px){
+  .ad{width:320px;height:50px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔝 TOP AD -->
+<div class="ad">
+  <script>
+    atOptions = {
+      'key' : '84d8b1cfe781d5af03074686b566d939',
+      'format' : 'iframe',
+      'height' : 90,
+      'width' : 728,
+      'params' : {}
+    };
+  </script>
+  <script src="https://www.highperformanceformat.com/84d8b1cfe781d5af03074686b566d939/invoke.js"></script>
+</div>
+
+<div class="container">
+  <h1>🖼️ Free Background Remover</h1>
+  <p>Person photo ka background remove kare (GitHub Pages)</p>
+
+  <input type="file" id="upload" accept="image/*"><br>
+
+  <img id="img">
+  <canvas id="canvas"></canvas><br>
+
+  <button onclick="removeBg()">Remove Background</button>
+  <a id="download" download="output.png">Download PNG</a>
+</div>
+
+<!-- 🔻 BOTTOM AD -->
+<div class="ad">
+  <script>
+    atOptions = {
+      'key' : '84d8b1cfe781d5af03074686b566d939',
+      'format' : 'iframe',
+      'height' : 90,
+      'width' : 728,
+      'params' : {}
+    };
+  </script>
+  <script src="https://www.highperformanceformat.com/84d8b1cfe781d5af03074686b566d939/invoke.js"></script>
+</div>
+
+<script>
+let net;
+const img = document.getElementById("img");
+const canvas = document.getElementById("canvas");
+
+document.getElementById("upload").onchange = e=>{
+  img.src = URL.createObjectURL(e.target.files[0]);
+};
+
+async function loadModel(){
+  net = await bodyPix.load();
+}
+loadModel();
+
+async function removeBg(){
+  if(!img.src){ alert("Photo upload karo"); return; }
+
+  const segmentation = await net.segmentPerson(img);
+  const ctx = canvas.getContext("2d");
+
+  canvas.width = img.width;
+  canvas.height = img.height;
+
+  ctx.drawImage(img,0,0);
+
+  const imgData = ctx.getImageData(0,0,canvas.width,canvas.height);
+  for(let i=0;i<imgData.data.length;i+=4){
+    if(!segmentation.data[i/4]){
+      imgData.data[i+3]=0;
+    }
+  }
+  ctx.putImageData(imgData,0,0);
+
+  document.getElementById("download").href = canvas.toDataURL("image/png");
+}
+</script>
+
+</body>
+</html>
